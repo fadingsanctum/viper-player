@@ -1,0 +1,618 @@
+/* ─── Controls Bar ─────────────────────────────────────────────── */
+.controls-bar {
+  flex-shrink: 0;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  padding: 0 16px 12px;
+  position: relative;
+  z-index: 50;
+}
+
+/* ─── Seek Bar ────────────────────────────────────────────────── */
+.seek-container {
+  padding: 0;
+  margin-top: -6px;
+}
+
+.seek-bar {
+  position: relative;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.seek-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  background: var(--bg-elevated);
+  border-radius: 2px;
+  overflow: visible;
+  transition: height var(--transition-fast);
+}
+
+.seek-bar:hover .seek-track {
+  height: 6px;
+}
+
+.seek-progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-hover));
+  border-radius: 2px;
+  pointer-events: none;
+  transition: width 50ms linear;
+}
+
+.seek-buffer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.seek-thumb {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  background: var(--accent-primary);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  box-shadow: 0 0 8px rgba(91, 124, 250, 0.5);
+  transition: transform var(--transition-fast);
+}
+
+.seek-bar:hover .seek-thumb {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.seek-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+  -webkit-app-region: no-drag;
+}
+
+/* ─── Controls Row ────────────────────────────────────────────── */
+.controls-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.controls-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.controls-center {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  min-width: 140px;
+  justify-content: center;
+}
+
+.controls-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.time-current {
+  color: var(--text-primary);
+  min-width: 55px;
+  text-align: right;
+}
+
+.time-separator {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.time-total {
+  color: var(--text-muted);
+  min-width: 55px;
+}
+
+/* ─── Control Buttons ─────────────────────────────────────────── */
+.ctrl-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  -webkit-app-region: no-drag;
+  position: relative;
+}
+
+.ctrl-btn:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.ctrl-btn:active {
+  background: var(--bg-elevated);
+  transform: scale(0.95);
+}
+
+.ctrl-btn[data-active="true"] {
+  color: var(--accent-primary);
+}
+
+.ctrl-btn[data-active="true"]:hover {
+  color: var(--accent-hover);
+}
+
+.ctrl-play {
+  width: 38px;
+  height: 38px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-radius: 50%;
+}
+
+.ctrl-play:hover {
+  background: var(--accent-primary);
+  color: #fff;
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+
+.ctrl-play:active {
+  background: var(--accent-active);
+  transform: scale(0.92);
+}
+
+/* ─── Speed Control ───────────────────────────────────────────── */
+.speed-control {
+  position: relative;
+}
+
+.speed-btn {
+  width: auto;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+}
+
+.speed-btn:hover {
+  color: var(--accent-primary);
+  background: rgba(91, 124, 250, 0.1);
+}
+
+.speed-popup {
+  position: absolute;
+  bottom: 40px;
+  right: 0;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 4px;
+  min-width: 100px;
+  display: none;
+  z-index: 60;
+  animation: popupIn var(--transition-fast) ease;
+}
+
+.speed-popup.visible {
+  display: block;
+}
+
+.speed-popup-header {
+  padding: 6px 10px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.speed-options {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.speed-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all var(--transition-fast);
+}
+
+.speed-option:hover {
+  background: rgba(91, 124, 250, 0.15);
+  color: var(--accent-hover);
+}
+
+.speed-option.active {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.speed-option.active::before {
+  content: '✓ ';
+}
+
+@keyframes popupIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Volume Control ──────────────────────────────────────────── */
+.volume-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.volume-slider-container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 0;
+  overflow: hidden;
+  transition: width var(--transition-normal);
+}
+
+.volume-control:hover .volume-slider-container {
+  width: 100px;
+}
+
+.volume-slider-container:hover {
+  width: 100px;
+}
+
+.volume-slider {
+  width: 72px;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--bg-elevated);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  background: var(--accent-primary);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 4px rgba(91, 124, 250, 0.3);
+}
+
+.volume-slider::-webkit-slider-thumb:hover {
+  background: var(--accent-hover);
+}
+
+.volume-percent {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  min-width: 32px;
+  text-align: right;
+  transition: color var(--transition-fast);
+}
+
+.volume-percent.boosted {
+  color: #b388ff;
+  font-weight: 600;
+}
+
+.volume-percent.ultra-boosted {
+  color: #ff5252;
+  text-shadow: 0 0 8px rgba(255, 82, 82, 0.4);
+}
+
+/* ─── Audio Track Control ─────────────────────────────────── */
+.track-control {
+  position: relative;
+}
+
+.track-btn {
+  width: auto;
+  padding: 0 6px;
+}
+
+.track-popup {
+  position: absolute;
+  bottom: 40px;
+  right: 0;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 4px;
+  min-width: 140px;
+  display: none;
+  z-index: 60;
+  animation: popupIn var(--transition-fast) ease;
+}
+
+.track-popup.visible {
+  display: block;
+}
+
+.track-popup-header {
+  padding: 6px 10px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 2px;
+}
+
+.track-options {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.track-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  color: var(--text-primary);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: all var(--transition-fast);
+}
+
+.track-option:hover {
+  background: rgba(91, 124, 250, 0.15);
+  color: var(--accent-hover);
+}
+
+.track-option.active {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.track-option .track-lang {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: var(--bg-tertiary);
+  border-radius: 3px;
+  letter-spacing: 0.5px;
+}
+
+.track-option.active .track-lang {
+  background: rgba(91, 124, 250, 0.2);
+  color: var(--accent-primary);
+}
+
+.track-option .track-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-option .track-check {
+  visibility: hidden;
+  flex-shrink: 0;
+}
+
+.track-option.active .track-check {
+  visibility: visible;
+}
+
+.track-option .track-meta {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.track-option.active .track-meta {
+  color: var(--text-secondary);
+}
+
+.track-option .track-label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.3;
+  overflow: hidden;
+}
+
+.track-option .track-badge {
+  display: inline-block;
+  font-size: 8.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(91, 124, 250, 0.15);
+  color: var(--accent-primary);
+  margin-top: 1px;
+  align-self: flex-start;
+}
+
+.track-option-disabled {
+  padding: 12px 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ─── Zoom Control ──────────────────────────────────────────── */
+.zoom-control {
+  position: relative;
+}
+
+.zoom-btn {
+  width: auto;
+  padding: 0 6px;
+}
+
+.zoom-popup {
+  position: absolute;
+  bottom: 40px;
+  right: 0;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 4px;
+  min-width: 90px;
+  display: none;
+  z-index: 60;
+  animation: popupIn var(--transition-fast) ease;
+}
+
+.zoom-popup.visible {
+  display: block;
+}
+
+.zoom-popup-header {
+  padding: 6px 10px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.zoom-options {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.zoom-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all var(--transition-fast);
+}
+
+.zoom-option:hover {
+  background: rgba(91, 124, 250, 0.15);
+  color: var(--accent-hover);
+}
+
+.zoom-option.active {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.zoom-option.active::before {
+  content: '✓ ';
+}
+
+/* ─── Sidebar Toggle ──────────────────────────────────────────── */
+.sidebar-toggle {
+  margin-left: 4px;
+}
+
+.sidebar-toggle:hover {
+  color: var(--accent-primary);
+}
+
+/* ─── Fullscreen Overrides ────────────────────────────────────── */
+body.fullscreen .titlebar {
+  display: none;
+}
+
+body.fullscreen .controls-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+  border-top: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: all var(--transition-slow);
+  pointer-events: none;
+}
+
+body.fullscreen .controls-bar.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+body.fullscreen .controls-bar .seek-track {
+  height: 3px;
+}
+
+body.fullscreen .controls-bar:hover .seek-track {
+  height: 5px;
+}
+
+body.fullscreen .sidebar {
+  display: none;
+}

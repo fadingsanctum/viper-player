@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" 
+        content="default-src 'self'; 
+               media-src 'self' blob: file: http://127.0.0.1:*; 
+               style-src 'self' 'unsafe-inline'; 
+               script-src 'self'; 
+               img-src 'self' data:; 
+               font-src 'self' data:;">
+  <title>Viper Player</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/titlebar.css">
+  <link rel="stylesheet" href="css/controls.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+  <link rel="stylesheet" href="css/settings.css">
+  <link rel="stylesheet" href="css/subtitles.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <!-- Custom Title Bar -->
+  <header id="titlebar" class="titlebar">
+    <div class="titlebar-drag">
+      <div class="titlebar-logo">
+<img
+  src="../../assets/icons/icon.ico"
+  class="viper-icon"
+  alt="Viper Player"
+/>
+        <span class="titlebar-title">Viper Player</span>
+      </div>
+      <div class="titlebar-menu">
+        <button class="titlebar-menu-btn" data-menu="file">File</button>
+        <button class="titlebar-menu-btn" data-menu="playback">Playback</button>
+        <button class="titlebar-menu-btn" data-menu="view">View</button>
+        <button class="titlebar-menu-btn" data-menu="settings">Settings</button>
+        <button class="titlebar-menu-btn" data-menu="help">Help</button>
+      </div>
+      <div class="titlebar-current-file" id="currentFile">No media loaded</div>
+    </div>
+    <div class="titlebar-controls">
+      <button class="titlebar-btn" id="minimizeBtn" title="Minimize">
+        <svg viewBox="0 0 12 12" width="12" height="12"><rect y="5" width="12" height="1.5" fill="currentColor"/></svg>
+      </button>
+      <button class="titlebar-btn" id="maximizeBtn" title="Maximize">
+        <svg viewBox="0 0 12 12" width="12" height="12"><rect x="1" y="1" width="10" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+      </button>
+      <button class="titlebar-btn titlebar-btn-close" id="closeBtn" title="Close">
+        <svg viewBox="0 0 12 12" width="12" height="12">
+          <line x1="1" y1="1" x2="11" y2="11" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="11" y1="1" x2="1" y2="11" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Titlebar Dropdown Menus -->
+  <div class="menu-dropdown-backdrop" id="menuBackdrop"></div>
+  <div class="menu-dropdown" id="fileMenu">
+    <div class="menu-item" data-action="open-file"><span>Open File</span><span class="menu-shortcut">Ctrl+O</span></div>
+    <div class="menu-item" data-action="open-files"><span>Open Files</span><span class="menu-shortcut">Ctrl+Shift+O</span></div>
+    <div class="menu-item" data-action="open-folder"><span>Open Folder</span><span class="menu-shortcut">Ctrl+F</span></div>
+    <div class="menu-separator"></div>
+    <div class="menu-item" data-action="load-subtitles"><span>Load Subtitles</span><span class="menu-shortcut">Ctrl+L</span></div>
+    <div class="menu-separator"></div>
+    <div class="menu-item" data-action="close-file"><span>Close File</span><span class="menu-shortcut">Ctrl+W</span></div>
+  </div>
+  <div class="menu-dropdown" id="playbackMenu">
+    <div class="menu-item" data-action="toggle-play"><span>Play / Pause</span><span class="menu-shortcut">Space</span></div>
+    <div class="menu-item" data-action="stop"><span>Stop</span><span class="menu-shortcut">Ctrl+.</span></div>
+    <div class="menu-separator"></div>
+    <div class="menu-item has-submenu" data-action="speed-submenu">
+      <span>Speed</span>
+      <svg viewBox="0 0 12 12" width="10" height="10"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </div>
+    <div class="menu-separator"></div>
+    <div class="menu-item" data-action="toggle-loop"><span>Toggle Loop</span><span class="menu-shortcut">Ctrl+R</span></div>
+    <div class="menu-separator"></div>
+    <div class="menu-item" data-action="fullscreen"><span>Fullscreen</span><span class="menu-shortcut">F11</span></div>
+  </div>
+  <div class="menu-dropdown" id="viewMenu">
+    <div class="menu-item" data-action="toggle-playlist"><span>Toggle Playlist</span><span class="menu-shortcut">Ctrl+P</span></div>
+    <div class="menu-separator"></div>
+    <div class="menu-item" data-action="toggle-subtitles"><span>Show Subtitles</span><span class="menu-shortcut">Ctrl+H</span></div>
+  </div>
+  <div class="menu-dropdown" id="helpMenu">
+    <div class="menu-item" data-action="about"><span>About Viper Player</span></div>
+  </div>
+
+  <!-- Settings Menu (appears as modal trigger) -->
+  <div class="menu-dropdown" id="settingsMenu">
+    <div class="menu-item" data-action="open-settings"><span>Preferences...</span><span class="menu-shortcut">Ctrl+,</span></div>
+    <div class="menu-separator"></div>
+    <div class="menu-item" data-action="open-subtitle-settings"><span>Subtitle Settings</span></div>
+  </div>
+
+  <!-- Speed Submenu -->
+  <div class="menu-dropdown submenu" id="speedMenu">
+    <div class="menu-item" data-action="set-speed" data-value="0.25"><span>0.25x</span></div>
+    <div class="menu-item" data-action="set-speed" data-value="0.5"><span>0.5x</span></div>
+    <div class="menu-item" data-action="set-speed" data-value="0.75"><span>0.75x</span></div>
+    <div class="menu-item" data-action="set-speed" data-value="1.0" data-checked="true"><span>1.0x</span><svg class="check-icon" viewBox="0 0 12 12" width="12" height="12"><path d="M2 6l3 3 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
+    <div class="menu-item" data-action="set-speed" data-value="1.25"><span>1.25x</span></div>
+    <div class="menu-item" data-action="set-speed" data-value="1.5"><span>1.5x</span></div>
+    <div class="menu-item" data-action="set-speed" data-value="2.0"><span>2.0x</span></div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="main-container" id="mainContainer">
+    <!-- Video Area -->
+    <div class="video-area" id="videoArea">
+      <div class="video-container" id="videoContainer">
+        <video id="videoElement" class="video-element" preload="metadata" playsinline></video>
+        
+        <!-- Drop Zone Overlay -->
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-zone-content">
+            <svg class="drop-icon" viewBox="0 0 48 48" width="48" height="48">
+              <path d="M24 4L8 16v20a4 4 0 004 4h24a4 4 0 004-4V16L24 4z" fill="none" stroke="currentColor" stroke-width="2" opacity="0.5"/>
+              <path d="M24 20v16M18 26l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" opacity="0.7"/>
+            </svg>
+            <p class="drop-text">Drop media files here</p>
+            <p class="drop-hint">or <button class="drop-browse" id="dropBrowseBtn">browse</button> to open</p>
+          </div>
+        </div>
+
+        <!-- Audio Visualizer Overlay -->
+        <div class="audio-visualizer" id="audioVisualizer">
+          <div class="av-content">
+            <div class="av-logo">
+<img
+  src="../../assets/icons/icon.ico"
+  class="av-viper-icon"
+  alt="Viper Player"
+/>
+            </div>
+            <div class="av-info">
+              <div class="av-filename" id="avFilename">No media loaded</div>
+              <div class="av-meta" id="avMeta">Audio file</div>
+            </div>
+            <div class="av-visualizer" id="avVisualizer">
+              <span style="--bar-index:0"></span>
+              <span style="--bar-index:1"></span>
+              <span style="--bar-index:2"></span>
+              <span style="--bar-index:3"></span>
+              <span style="--bar-index:4"></span>
+              <span style="--bar-index:5"></span>
+              <span style="--bar-index:6"></span>
+              <span style="--bar-index:7"></span>
+              <span style="--bar-index:8"></span>
+              <span style="--bar-index:9"></span>
+              <span style="--bar-index:10"></span>
+              <span style="--bar-index:11"></span>
+              <span style="--bar-index:12"></span>
+              <span style="--bar-index:13"></span>
+              <span style="--bar-index:14"></span>
+              <span style="--bar-index:15"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtitle Container -->
+        <div class="subtitle-container" id="subtitleContainer"></div>
+
+        <!-- OSD (On-Screen Display) -->
+        <div class="osd" id="osd"></div>
+
+        <!-- Play Hint Overlay -->
+        <div class="play-hint" id="playHint">
+          <div class="play-hint-icon">
+            <svg viewBox="0 0 24 24" width="48" height="48"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+          </div>
+          <p>Press <span class="key">Space</span> to resume</p>
+        </div>
+
+        <!-- Stream Status Indicator -->
+        <div class="stream-status" id="streamStatus">
+          <span class="ss-icon ss-direct" id="ssDirect">
+            <svg viewBox="0 0 12 12" width="10" height="10"><circle cx="6" cy="6" r="4" fill="currentColor"/></svg>
+          </span>
+          <span class="ss-icon ss-remux" id="ssRemux" style="display:none">
+            <svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 6h8M6 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          </span>
+          <span class="ss-icon ss-transcode" id="ssTranscode" style="display:none">
+            <svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          </span>
+          <span class="ss-label" id="ssLabel">Direct Playback</span>
+        </div>
+
+        <!-- Floating Action Button: Exit Fullscreen / Reset Zoom -->
+        <button class="float-action-btn" id="floatActionBtn" title="Exit fullscreen">
+          <svg class="fab-compress" viewBox="0 0 20 20" width="18" height="18">
+            <path d="M8 3v5H3M12 17v-5h5M8 17v-5H3M12 3v5h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <svg class="fab-fit" viewBox="0 0 20 20" width="18" height="18" style="display:none">
+            <path d="M4 8V4h4M16 12v4h-4M4 12v4h4M16 8V4h-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- Video Info Overlay -->
+        <div class="video-info" id="videoInfo">
+          <span id="videoResolution"></span>
+          <span id="videoCodec"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Playlist Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h3 class="sidebar-title">Playlist</h3>
+        <div class="sidebar-actions">
+          <button class="sidebar-btn" id="playlistClearBtn" title="Clear playlist">
+            <svg viewBox="0 0 16 16" width="14" height="14"><path d="M2 4h12M5 4V2a1 1 0 011-1h4a1 1 0 011 1v2M3 4v9a2 2 0 002 2h6a2 2 0 002-2V4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="sidebar-playlists">
+        <button class="playlist-save-btn" id="playlistSaveBtn">
+          <svg viewBox="0 0 16 16" width="14" height="14"><path d="M13 3l-1-1H3v12h10V3z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 2v4h6V2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          Save Current
+        </button>
+        <select class="playlist-select" id="playlistSelect">
+          <option value="">-- Load Playlist --</option>
+        </select>
+      </div>
+      <div class="sidebar-list" id="playlistContainer">
+        <div class="sidebar-empty" id="playlistEmpty">
+          <svg viewBox="0 0 24 24" width="24" height="24" opacity="0.3"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <p>No items in playlist</p>
+          <p class="sidebar-empty-hint">Drop files or use File → Open</p>
+        </div>
+        <ul class="playlist-items" id="playlistItems"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Bottom Controls Bar -->
+  <footer class="controls-bar" id="controlsBar">
+    <!-- Seek Bar -->
+    <div class="seek-container">
+      <div class="seek-bar" id="seekBar">
+        <div class="seek-track">
+          <div class="seek-buffer" id="seekBuffer"></div>
+          <div class="seek-progress" id="seekProgress"></div>
+          <div class="seek-thumb" id="seekThumb"></div>
+        </div>
+        <input type="range" class="seek-input" id="seekInput" min="0" max="1000" value="0" step="0.1" aria-label="Seek">
+      </div>
+    </div>
+
+    <!-- Controls Row -->
+    <div class="controls-row">
+      <!-- Left: Playback Controls -->
+      <div class="controls-left">
+        <button class="ctrl-btn" id="prevBtn" title="Previous (Ctrl+Left)">
+          <svg viewBox="0 0 20 20" width="18" height="18"><path d="M15 4L7 10l8 6V4z" fill="currentColor"/><rect x="5" y="4" width="2" height="12" rx="0.5" fill="currentColor"/></svg>
+        </button>
+        <button class="ctrl-btn ctrl-play" id="playBtn" title="Play / Pause (Space)">
+          <svg class="play-icon" viewBox="0 0 20 20" width="22" height="22"><path d="M6 3l12 7-12 7V3z" fill="currentColor"/></svg>
+          <svg class="pause-icon" viewBox="0 0 20 20" width="22" height="22" style="display:none"><rect x="5" y="3" width="3.5" height="14" rx="1" fill="currentColor"/><rect x="11.5" y="3" width="3.5" height="14" rx="1" fill="currentColor"/></svg>
+        </button>
+        <button class="ctrl-btn" id="nextBtn" title="Next (Ctrl+Right)">
+          <svg viewBox="0 0 20 20" width="18" height="18"><path d="M5 4l8 6-8 6V4z" fill="currentColor"/><rect x="13" y="4" width="2" height="12" rx="0.5" fill="currentColor"/></svg>
+        </button>
+        <button class="ctrl-btn" id="stopBtn" title="Stop">
+          <svg viewBox="0 0 20 20" width="18" height="18"><rect x="4" y="4" width="12" height="12" rx="1.5" fill="currentColor"/></svg>
+        </button>
+      </div>
+
+      <!-- Center: Time -->
+      <div class="controls-center">
+        <span class="time-current" id="timeCurrent">00:00:00</span>
+        <span class="time-separator">/</span>
+        <span class="time-total" id="timeTotal">00:00:00</span>
+      </div>
+
+      <!-- Right: Volume, Speed, etc -->
+      <div class="controls-right">
+        <button class="ctrl-btn" id="shuffleBtn" title="Shuffle" data-active="false">
+          <svg viewBox="0 0 20 20" width="16" height="16">
+            <path d="M14 4l4 4-4 4M6 12l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="18" y1="8" x2="2" y2="16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="ctrl-btn" id="repeatBtn" title="Repeat: Off" data-repeat="none">
+          <svg viewBox="0 0 20 20" width="16" height="16"><path d="M4 7h12M4 7l3-3M4 7l3 3M16 13H4M16 13l-3-3M16 13l-3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <button class="ctrl-btn" id="loopBtn" title="Toggle Loop" data-active="false">
+          <svg viewBox="0 0 16 16" width="14" height="14"><path d="M2 7a6 6 0 0111-3M14 9a6 6 0 01-11 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 4l3 3-3 3M3 13L0 10l3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+
+        <div class="speed-control">
+          <button class="ctrl-btn speed-btn" id="speedBtn" title="Playback Speed">
+            <span class="speed-label" id="speedLabel">1x</span>
+          </button>
+          <div class="speed-popup" id="speedPopup">
+            <div class="speed-popup-header">Speed</div>
+            <div class="speed-options">
+              <button class="speed-option" data-speed="0.25">0.25x</button>
+              <button class="speed-option" data-speed="0.5">0.5x</button>
+              <button class="speed-option" data-speed="0.75">0.75x</button>
+              <button class="speed-option active" data-speed="1.0">1.0x</button>
+              <button class="speed-option" data-speed="1.25">1.25x</button>
+              <button class="speed-option" data-speed="1.5">1.5x</button>
+              <button class="speed-option" data-speed="2.0">2.0x</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="volume-control">
+          <button class="ctrl-btn" id="muteBtn" title="Mute (M)">
+            <svg class="volume-high" viewBox="0 0 20 20" width="18" height="18">
+              <path d="M8 4l-4 4H2v4h2l4 4V4z" fill="currentColor"/>
+              <path d="M13 6.5a5 5 0 010 7M15.5 4a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <svg class="volume-mid" viewBox="0 0 20 20" width="18" height="18" style="display:none">
+              <path d="M8 4l-4 4H2v4h2l4 4V4z" fill="currentColor"/>
+              <path d="M13 6.5a5 5 0 010 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <svg class="volume-low" viewBox="0 0 20 20" width="18" height="18" style="display:none">
+              <path d="M8 4l-4 4H2v4h2l4 4V4z" fill="currentColor"/>
+              <path d="M13 7a3 3 0 010 6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <svg class="volume-muted" viewBox="0 0 20 20" width="18" height="18" style="display:none">
+              <path d="M8 4l-4 4H2v4h2l4 4V4z" fill="currentColor"/>
+              <line x1="14" y1="8" x2="18" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="18" y1="8" x2="14" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <div class="volume-slider-container">
+            <input type="range" class="volume-slider" id="volumeSlider" min="0" max="400" value="100" step="1" aria-label="Volume">
+            <span class="volume-percent" id="volumePercent">100%</span>
+          </div>
+        </div>
+
+        <div class="subtitle-control">
+          <button class="ctrl-btn subtitle-btn" id="subtitlesBtn" title="Subtitles" data-active="true">
+            <svg viewBox="0 0 20 20" width="16" height="16"><rect x="2" y="4" width="16" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="5" y1="9" x2="9" y2="9" stroke="currentColor" stroke-width="1.3"/><line x1="5" y1="13" x2="12" y2="13" stroke="currentColor" stroke-width="1.3"/></svg>
+          </button>
+          <div class="subtitle-popup" id="subtitlePopup">
+            <div class="subtitle-popup-header">Subtitles</div>
+            <div class="subtitle-options" id="subtitleOptions">
+              <div class="subtitle-option-disabled">No subtitles available</div>
+            </div>
+            <div class="subtitle-popup-footer">
+              <div class="sub-delay-control">
+                <span>Delay:</span>
+                <button class="sub-delay-btn" id="subDelayMinus" title="Decrease delay (-0.1s)">-</button>
+                <span class="sub-delay-value" id="subDelayValue">0.0s</span>
+                <button class="sub-delay-btn" id="subDelayPlus" title="Increase delay (+0.1s)">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="track-control">
+          <button class="ctrl-btn track-btn" id="trackBtn" title="Audio Track">
+            <svg viewBox="0 0 20 20" width="16" height="16">
+              <path d="M10 2v16M6 6v8M14 6v8M2 10v0M18 10v0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <div class="track-popup" id="trackPopup">
+            <div class="track-popup-header">Audio Track</div>
+            <div class="track-options" id="trackOptions">
+              <div class="track-option-disabled">No additional tracks</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="zoom-control">
+          <button class="ctrl-btn zoom-btn" id="zoomBtn" title="Zoom">
+            <svg viewBox="0 0 20 20" width="16" height="16">
+              <circle cx="9" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="1.3"/>
+              <line x1="12.5" y1="12.5" x2="17" y2="17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="7" y1="9" x2="11" y2="9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <div class="zoom-popup" id="zoomPopup">
+            <div class="zoom-popup-header">Zoom</div>
+            <div class="zoom-options">
+              <button class="zoom-option active" data-zoom="fit">Fit</button>
+              <button class="zoom-option" data-zoom="fill">Fill</button>
+              <button class="zoom-option" data-zoom="0.75">75%</button>
+              <button class="zoom-option" data-zoom="0.50">50%</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="ctrl-btn" id="fullscreenBtn" title="Fullscreen (F)">
+          <svg viewBox="0 0 20 20" width="18" height="18">
+            <path d="M3 8V3h5M17 12v5h-5M3 12v5h5M17 8V3h-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="ctrl-btn sidebar-toggle" id="sidebarToggle" title="Toggle Playlist (Ctrl+P)">
+          <svg viewBox="0 0 20 20" width="18" height="18"><line x1="3" y1="5" x2="17" y2="5" stroke="currentColor" stroke-width="1.5"/><line x1="3" y1="10" x2="17" y2="10" stroke="currentColor" stroke-width="1.5"/><line x1="3" y1="15" x2="17" y2="15" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Error Toast -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Settings Modal -->
+  <div class="settings-overlay" id="settingsOverlay">
+    <div class="settings-modal">
+      <div class="settings-header">
+        <h2>Settings</h2>
+        <button class="settings-close" id="settingsCloseBtn">
+          <svg viewBox="0 0 12 12" width="14" height="14"><line x1="1" y1="1" x2="11" y2="11" stroke="currentColor" stroke-width="1.5"/><line x1="11" y1="1" x2="1" y2="11" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+      </div>
+      <div class="settings-content">
+        <div class="settings-section">
+          <div class="settings-section-title">Playback</div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Default Volume</div>
+              <div class="settings-label-desc">Initial volume on startup</div>
+            </div>
+            <div class="settings-control">
+              <select class="settings-select" id="settingsDefaultVolume">
+                <option value="50">50%</option>
+                <option value="75">75%</option>
+                <option value="100" selected>100%</option>
+                <option value="150">150%</option>
+                <option value="200">200%</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-section-title">Subtitles</div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Subtitle Size</div>
+            </div>
+            <div class="settings-control">
+              <select class="settings-select" id="settingsSubtitleSize">
+                <option value="18">Small (18px)</option>
+                <option value="24" selected>Medium (24px)</option>
+                <option value="32">Large (32px)</option>
+                <option value="40">Extra Large (40px)</option>
+              </select>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Subtitle Position</div>
+            </div>
+            <div class="settings-control">
+              <select class="settings-select" id="settingsSubtitlePosition">
+                <option value="60">Upper</option>
+                <option value="90" selected>Normal</option>
+                <option value="120">Lower</option>
+              </select>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Subtitle Delay</div>
+              <div class="settings-label-desc">Offset in seconds (e.g. -0.5)</div>
+            </div>
+            <div class="settings-control">
+              <input type="number" class="settings-input" id="settingsSubtitleDelay" step="0.1" value="0.0">
+            </div>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-section-title">Shortcuts</div>
+          <div class="shortcut-list">
+            <div class="shortcut-row"><span class="shortcut-action">Play / Pause</span><span class="shortcut-key">Space</span></div>
+            <div class="shortcut-row"><span class="shortcut-action">Seek Backward</span><span class="shortcut-key">←</span></div>
+            <div class="shortcut-row"><span class="shortcut-action">Seek Forward</span><span class="shortcut-key">→</span></div>
+            <div class="shortcut-row"><span class="shortcut-action">Volume Up</span><span class="shortcut-key">↑</span></div>
+            <div class="shortcut-row"><span class="shortcut-action">Volume Down</span><span class="shortcut-key">↓</span></div>
+            <div class="shortcut-row"><span class="shortcut-action">Fullscreen</span><span class="shortcut-key">F</span></div>
+            <div class="shortcut-row"><span class="shortcut-action">Mute</span><span class="shortcut-key">M</span></div>
+            <div class="shortcut-row"><span class="shortcut-action">Exit Fullscreen</span><span class="shortcut-key">Esc</span></div>
+            <div class="shortcut-row"><span class="shortcut-action">Open File</span><span class="shortcut-key">Ctrl+O</span></div>
+            <div class="shortcut-row"><span class="shortcut-action">Subtitles</span><span class="shortcut-key">Ctrl+H</span></div>
+            <div class="shortcut-row"><span class="shortcut-action">Sub Delay</span><span class="shortcut-key">[ / ]</span></div>
+            <div class="shortcut-row"><span class="shortcut-action">Toggle Playlist</span><span class="shortcut-key">Ctrl+P</span></div>
+            <div class="shortcut-row"><span class="shortcut-action">Toggle Loop</span><span class="shortcut-key">Ctrl+R</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-actions">
+        <button class="settings-btn settings-btn-danger" id="settingsResetBtn">Reset to Defaults</button>
+        <button class="settings-btn settings-btn-primary" id="settingsSaveBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/player.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/playlist.js"></script>
+  <script src="js/subtitles.js"></script>
+  <script src="js/keyboard.js"></script>
+  <script src="js/titlebar.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
