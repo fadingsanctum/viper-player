@@ -51,8 +51,12 @@ class Player {
     document.addEventListener('fullscreenchange', () => this.onFullscreenChange());
     document.addEventListener('webkitfullscreenchange', () => this.onFullscreenChange());
 
-    // Listen for file openings
-    window.viper.onFileOpened((filePath) => this.loadFile(filePath));
+    // Listen for file openings (external: Windows Open with, command line, etc.)
+    // Auto-play after a short delay to allow the stream/video to initialize
+    window.viper.onFileOpened((filePath) => {
+      this.loadFile(filePath);
+      setTimeout(() => this.play(), 300);
+    });
     
     // Listen for menu actions from main process (keyboard shortcuts from native menu)
     document.addEventListener('menu-action', (e) => {

@@ -4,6 +4,7 @@ const fs = require('fs');
 const { setupIpcHandlers, openMediaFile, MEDIA_EXTENSIONS } = require('./ipc');
 const { createMenu } = require('./menu');
 const { MediaEngine } = require('./media-engine');
+const { setupAutoUpdater, cleanup: cleanupUpdater } = require('./updater');
 
 // Prevent multiple instances
 const gotTheLock = app.requestSingleInstanceLock();
@@ -147,6 +148,9 @@ function createWindow() {
   
   // Setup IPC handlers NOW that mainWindow is ready
   setupIpcHandlers(mainWindow, mediaEngine);
+
+  // Initialize auto-updater
+  setupAutoUpdater(mainWindow);
 }
 
 function loadWindowState() {
@@ -223,4 +227,5 @@ app.on('before-quit', () => {
   if (mediaEngine) {
     mediaEngine.destroy();
   }
+  cleanupUpdater();
 });

@@ -89,6 +89,77 @@ contextBridge.exposeInMainWorld('viper', {
     ipcRenderer.on('file-dropped', (_, filePath) => callback(filePath));
   },
   
+  // ─── Auto-Updater ───────────────────────────────────────────
+  
+  /**
+   * Request the main process to check for updates now.
+   */
+  checkForUpdates: () => {
+    ipcRenderer.send('check-for-updates');
+  },
+
+  /**
+   * Request the main process to download an available update.
+   */
+  downloadUpdate: () => {
+    ipcRenderer.send('download-update');
+  },
+
+  /**
+   * Restart the app to install a downloaded update.
+   */
+  restartApp: () => {
+    ipcRenderer.send('restart-app');
+  },
+
+  /**
+   * Fired when the updater is checking for updates.
+   * Callback: () => void
+   */
+  onUpdateChecking: (callback) => {
+    ipcRenderer.on('update-checking', () => callback());
+  },
+
+  /**
+   * Fired when a new update is available.
+   * Callback: ({ currentVersion, latestVersion, releaseNotes, releaseDate }) => void
+   */
+  onUpdateAvailable: (callback) => {
+    ipcRenderer.on('update-available', (_, data) => callback(data));
+  },
+
+  /**
+   * Fired when no update is available.
+   * Callback: ({ currentVersion }) => void
+   */
+  onUpdateNotAvailable: (callback) => {
+    ipcRenderer.on('update-not-available', (_, data) => callback(data));
+  },
+
+  /**
+   * Fired with download progress updates.
+   * Callback: ({ percent, bytesPerSecond, total, transferred }) => void
+   */
+  onUpdateProgress: (callback) => {
+    ipcRenderer.on('update-progress', (_, data) => callback(data));
+  },
+
+  /**
+   * Fired when the update has been fully downloaded.
+   * Callback: ({ version, releaseNotes, releaseDate }) => void
+   */
+  onUpdateDownloaded: (callback) => {
+    ipcRenderer.on('update-downloaded', (_, data) => callback(data));
+  },
+
+  /**
+   * Fired when an update error occurs.
+   * Callback: ({ message }) => void
+   */
+  onUpdateError: (callback) => {
+    ipcRenderer.on('update-error', (_, data) => callback(data));
+  },
+
   // Cleanup
   removeAllListeners: (channel) => {
     ipcRenderer.removeAllListeners(channel);

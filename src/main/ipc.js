@@ -40,10 +40,10 @@ function setupIpcHandlers(mainWindow, mediaEngine) {
       title: 'Open Media File',
       filters: [
         { name: 'Media Files', extensions: [
-          'mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg',
+          'mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg', 'ts',
           'mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a', 'wma'
         ]},
-        { name: 'Video Files', extensions: ['mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg'] },
+        { name: 'Video Files', extensions: ['mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg', 'ts'] },
         { name: 'Audio Files', extensions: ['mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a', 'wma'] },
         { name: 'All Files', extensions: ['*'] }
       ],
@@ -63,7 +63,7 @@ function setupIpcHandlers(mainWindow, mediaEngine) {
       title: 'Open Media Files',
       filters: [
         { name: 'Media Files', extensions: [
-          'mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg',
+          'mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg', 'ts',
           'mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a', 'wma'
         ]},
         { name: 'All Files', extensions: ['*'] }
@@ -576,7 +576,7 @@ function parseSubtitles(content, format) {
 // ─── Folder scanning ──────────────────────────────────────────
 
 const MEDIA_EXTENSIONS = new Set([
-  'mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg',
+  'mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg', 'ts',
   'mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a', 'wma'
 ]);
 

@@ -112,7 +112,7 @@
     <!-- Video Area -->
     <div class="video-area" id="videoArea">
       <div class="video-container" id="videoContainer">
-        <video id="videoElement" class="video-element" preload="metadata" playsinline></video>
+        <video id="videoElement" class="video-element" preload="metadata" playsinline autoplay></video>
         
         <!-- Drop Zone Overlay -->
         <div class="drop-zone" id="dropZone">
@@ -217,6 +217,16 @@
           </button>
         </div>
       </div>
+      <div class="sidebar-actions-row">
+        <button class="sidebar-action-btn" id="sidebarAddFilesBtn" title="Add media files to playlist">
+          <svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 2v12M2 8h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Add Files
+        </button>
+        <button class="sidebar-action-btn" id="sidebarAddFolderBtn" title="Add folder of media files to playlist">
+          <svg viewBox="0 0 16 16" width="14" height="14"><path d="M2 4v8a1 1 0 001 1h10a1 1 0 001-1V6a1 1 0 00-1-1H8L6 3H3a1 1 0 00-1 1z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          Add Folder
+        </button>
+      </div>
       <div class="sidebar-playlists">
         <button class="playlist-save-btn" id="playlistSaveBtn">
           <svg viewBox="0 0 16 16" width="14" height="14"><path d="M13 3l-1-1H3v12h10V3z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 2v4h6V2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
@@ -230,7 +240,7 @@
         <div class="sidebar-empty" id="playlistEmpty">
           <svg viewBox="0 0 24 24" width="24" height="24" opacity="0.3"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
           <p>No items in playlist</p>
-          <p class="sidebar-empty-hint">Drop files or use File → Open</p>
+          <p class="sidebar-empty-hint">Add files below or use File → Open</p>
         </div>
         <ul class="playlist-items" id="playlistItems"></ul>
       </div>
@@ -403,6 +413,104 @@
 
   <!-- Error Toast -->
   <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Update Notification Overlay -->
+  <div class="update-overlay" id="updateOverlay" style="display:none">
+    <div class="update-modal">
+      <!-- Update Available State -->
+      <div class="update-state" id="updateAvailableState">
+        <div class="update-header">
+          <div class="update-icon">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M12 8v8M8 12l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 class="update-title">Update Available</h3>
+        </div>
+        <p class="update-desc">A new version of Viper Player is available.</p>
+        <div class="update-versions">
+          <div class="update-version-row">
+            <span class="update-version-label">Current version</span>
+            <span class="update-version-value" id="updateCurrentVersion">v1.0.0</span>
+          </div>
+          <div class="update-version-row">
+            <span class="update-version-label">Latest version</span>
+            <span class="update-version-value update-version-latest" id="updateLatestVersion">v1.0.1</span>
+          </div>
+        </div>
+        <div class="update-actions">
+          <button class="update-btn update-btn-secondary" id="updateLaterBtn">Later</button>
+          <button class="update-btn update-btn-primary" id="updateDownloadBtn">Download Update</button>
+        </div>
+      </div>
+
+      <!-- Download Progress State -->
+      <div class="update-state" id="updateProgressState" style="display:none">
+        <div class="update-header">
+          <div class="update-icon update-icon-spin">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="31.4 31.4"/>
+            </svg>
+          </div>
+          <h3 class="update-title">Downloading Update...</h3>
+        </div>
+        <div class="update-progress-bar">
+          <div class="update-progress-fill" id="updateProgressFill" style="width:0%"></div>
+        </div>
+        <div class="update-progress-text">
+          <span id="updateProgressPercent">0%</span>
+        </div>
+      </div>
+
+      <!-- Download Complete State -->
+      <div class="update-state" id="updateDownloadedState" style="display:none">
+        <div class="update-header">
+          <div class="update-icon update-icon-success">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M8 12l3 3 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 class="update-title">Update Downloaded</h3>
+        </div>
+        <p class="update-desc">Update downloaded. Restart Viper Player to install.</p>
+        <div class="update-actions">
+          <button class="update-btn update-btn-secondary" id="updateRestartLaterBtn">Later</button>
+          <button class="update-btn update-btn-primary" id="updateRestartBtn">Restart Now</button>
+        </div>
+      </div>
+
+      <!-- Checking State -->
+      <div class="update-state" id="updateCheckingState" style="display:none">
+        <div class="update-header">
+          <div class="update-icon update-icon-spin">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="31.4 31.4"/>
+            </svg>
+          </div>
+          <h3 class="update-title">Checking for Updates...</h3>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div class="update-state" id="updateErrorState" style="display:none">
+        <div class="update-header">
+          <div class="update-icon update-icon-error">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="update-title">Update Error</h3>
+        </div>
+        <p class="update-desc update-error-text" id="updateErrorText">An error occurred while checking for updates.</p>
+        <div class="update-actions">
+          <button class="update-btn update-btn-secondary" id="updateErrorCloseBtn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Settings Modal -->
   <div class="settings-overlay" id="settingsOverlay">

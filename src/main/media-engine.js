@@ -158,7 +158,7 @@ class MediaEngine {
 
     const stats = fs.statSync(filePath);
     const ext = path.extname(filePath).toLowerCase().slice(1);
-    const isVideo = ['mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg', 'ogv'].includes(ext);
+    const isVideo = ['mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg', 'ogv', 'ts'].includes(ext);
     
     const info = {
       filePath,
@@ -764,18 +764,34 @@ class MediaEngine {
     // Build ffmpeg arguments
     const args = [];
 
-    // Two-stage seek for speed + accuracy:
-    // 1. Fast seek (before -i) to the nearest previous keyframe
-    // 2. Accurate seek (after -i) to the exact requested time
+    // Seek strategy depends on codec mode:
+    //
+    // Transcode mode (-c:v libx264):
+    //   Two-stage seek: fast seek (before -i) to a keyframe 2s before target,
+    //   then decode forward (-ss after -i) to the exact position.
+    //   ffmpeg re-encodes from the exact position, producing clean frames.
+    //
+    // Remux mode (-c:v copy):
+    //   Single keyframe seek (-ss before -i) ONLY.
+    //   With copy mode, -ss after -i skips packets by timestamp, but the first
+    //   retained video packet may be a P/B-frame (not a keyframe). Chrome cannot
+    //   decode this, causing 2-4s of frozen video while audio plays — exactly
+    //   the bug described for MKV files (H.264 remux + AC3/DTS transcode).
     if (seekTo > 0) {
-      // Seek to 10s before the target if possible to ensure we hit a keyframe
-      const fastSeek = Math.max(0, seekTo - 10);
-      const accurateSeek = seekTo - fastSeek;
-      
-      args.push('-ss', String(fastSeek));
-      args.push('-i', filePath);
-      if (accurateSeek > 0) {
-        args.push('-ss', String(accurateSeek));
+      if (!mode.remuxVideo) {
+        // Transcode mode: frame-accurate two-stage seek
+        const fastSeek = Math.max(0, seekTo - 2);
+        const accurateSeek = seekTo - fastSeek;
+        args.push('-ss', String(fastSeek));
+        args.push('-i', filePath);
+        if (accurateSeek > 0) {
+          args.push('-ss', String(accurateSeek));
+        }
+      } else {
+        // Remux mode: keyframe-accurate seek only (no second -ss)
+        // This guarantees the first output video frame is a decodable keyframe.
+        args.push('-ss', String(seekTo));
+        args.push('-i', filePath);
       }
     } else {
       args.push('-i', filePath);
@@ -803,14 +819,31 @@ class MediaEngine {
     if (mode.remuxVideo) {
       args.push('-c:v', 'copy');
     } else {
-      args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23');
+      // ultrafast preset for minimal seek-to-play delay; short GOP (30 frames)
+      // so the browser can start playback from the first fragment after seek.
+      args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '23',
+        '-g', '30', '-keyint_min', '30');
     }
 
     // Remux or transcode audio for the selected track
     if (mode.remuxAudio) {
       args.push('-c:a', 'copy');
+      // AAC from certain containers (TS, M2TS, etc.) is stored in LATM/LOAS format
+      // and needs the aac_adtstoasc bitstream filter when muxing to MP4.
+      // Without this, ffmpeg fails with "Malformed AAC bitstream detected".
+      const aCodec = this._getSelectedAudioCodec(info);
+      if (aCodec === 'aac' || aCodec === 'aac_latm') {
+        args.push('-bsf:a', 'aac_adtstoasc');
+      }
     } else {
       args.push('-c:a', 'aac', '-b:a', '128k');
+    }
+
+    // Always output closed GOP for streaming: each GOP starts with a keyframe,
+    // so the browser can decode from any fragment boundary without referencing
+    // earlier frames. This is critical for fast reconnect after seek.
+    if (!mode.remuxVideo) {
+      args.push('-flags', '+cgop');
     }
 
     // Fragmented MP4 output for streaming.

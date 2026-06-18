@@ -37,6 +37,30 @@ class PlaylistManager {
         this.loadPlaylist(e.target.value);
       }
     });
+
+    // Add files to playlist (from within the sidebar)
+    document.getElementById('sidebarAddFilesBtn').addEventListener('click', async () => {
+      const filePaths = await window.viper.openFiles();
+      if (filePaths && filePaths.length > 0) {
+        this.addItems(filePaths);
+        // Auto-play the first item if nothing is currently loaded
+        if (this.currentIndex >= 0 && !this.player.video.src) {
+          setTimeout(() => this.play(this.currentIndex), 300);
+        }
+      }
+    });
+
+    // Add folder to playlist (from within the sidebar)
+    document.getElementById('sidebarAddFolderBtn').addEventListener('click', async () => {
+      const filePaths = await window.viper.openFolder();
+      if (filePaths && filePaths.length > 0) {
+        this.addItems(filePaths);
+        // Auto-play the first item if nothing is currently loaded
+        if (this.currentIndex >= 0 && !this.player.video.src) {
+          setTimeout(() => this.play(this.currentIndex), 300);
+        }
+      }
+    });
   }
 
   // ─── Item Management ─────────────────────────────────────────
@@ -49,7 +73,7 @@ class PlaylistManager {
       
       const name = fp.split(/[\\/]/).pop();
       const ext = fp.split('.').pop()?.toLowerCase() || '';
-      const isVideo = ['mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg'].includes(ext);
+      const isVideo = ['mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg', 'ts'].includes(ext);
       
       this.items.push({
         filePath: fp,
@@ -295,7 +319,7 @@ class PlaylistManager {
       li.draggable = true;
       
       const ext = item.filePath.split('.').pop()?.toLowerCase() || '';
-      const isVideo = ['mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg'].includes(ext);
+      const isVideo = ['mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg', 'ts'].includes(ext);
       
       li.innerHTML = `
         <div class="playlist-item-drag" data-index="${index}">

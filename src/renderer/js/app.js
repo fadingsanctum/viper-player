@@ -22,6 +22,9 @@ class App {
       // Listen for menu actions from native Electron menu
       this.setupNativeMenuActions();
       
+      // Set up auto-updater
+      this.setupAutoUpdater();
+      
       // Load initial settings
       this.loadInitialSettings();
 
@@ -194,7 +197,7 @@ class App {
   isMediaFile(filename) {
     const ext = filename.split('.').pop()?.toLowerCase() || '';
     const mediaExts = [
-      'mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg',
+      'mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'mpeg', 'mpg', 'ts',
       'mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a', 'wma'
     ];
     return mediaExts.includes(ext);
@@ -318,6 +321,115 @@ class App {
         window.player.showToast('Viper Player v1.0.0 — Built with Electron and FFmpeg', 'info');
         break;
     }
+  }
+
+  // ─── Auto-Updater ────────────────────────────────────────────
+
+  /**
+   * Set up listeners for auto-update events from the main process
+   * and wire up the update dialog UI.
+   */
+  setupAutoUpdater() {
+    // Reference to states
+    const overlay = document.getElementById('updateOverlay');
+    const availableState = document.getElementById('updateAvailableState');
+    const progressState = document.getElementById('updateProgressState');
+    const downloadedState = document.getElementById('updateDownloadedState');
+    const checkingState = document.getElementById('updateCheckingState');
+    const errorState = document.getElementById('updateErrorState');
+
+    // Helper: hide all states, show one
+    const showState = (state) => {
+      [availableState, progressState, downloadedState, checkingState, errorState].forEach(s => {
+        s.style.display = 'none';
+      });
+      if (state) state.style.display = '';
+      overlay.style.display = 'block';
+    };
+
+    const hideAll = () => {
+      overlay.style.display = 'none';
+      [availableState, progressState, downloadedState, checkingState, errorState].forEach(s => {
+        s.style.display = 'none';
+      });
+    };
+
+    // ── Checking for Updates ──
+    window.viper.onUpdateChecking(() => {
+      console.log('[Updater] Checking for updates...');
+      showState(checkingState);
+    });
+
+    // ── Update Available ──
+    window.viper.onUpdateAvailable((data) => {
+      console.log(`[Updater] Update available: v${data.latestVersion}`);
+
+      document.getElementById('updateCurrentVersion').textContent = `v${data.currentVersion}`;
+      document.getElementById('updateLatestVersion').textContent = `v${data.latestVersion}`;
+
+      showState(availableState);
+    });
+
+    // ── No Update Available ──
+    window.viper.onUpdateNotAvailable(() => {
+      console.log('[Updater] No update available');
+      hideAll();
+      // Silently ignore — no notification needed for "no update"
+    });
+
+    // ── Download Progress ──
+    window.viper.onUpdateProgress((data) => {
+      const percent = data.percent || 0;
+      document.getElementById('updateProgressFill').style.width = `${percent}%`;
+      document.getElementById('updateProgressPercent').textContent = `${Math.round(percent)}%`;
+      showState(progressState);
+    });
+
+    // ── Update Downloaded ──
+    window.viper.onUpdateDownloaded((data) => {
+      console.log(`[Updater] Update v${data.version} downloaded`);
+      showState(downloadedState);
+      
+      // Also show a toast notification
+      if (window.player) {
+        window.player.showToast('Update ready — restart to install', 'success');
+      }
+    });
+
+    // ── Update Error ──
+    window.viper.onUpdateError((data) => {
+      console.error('[Updater] Error:', data.message);
+      document.getElementById('updateErrorText').textContent =
+        data.message || 'An unknown error occurred while checking for updates.';
+      showState(errorState);
+    });
+
+    // ── Button Handlers ──
+
+    // Download Update
+    document.getElementById('updateDownloadBtn').addEventListener('click', () => {
+      // Show progress state immediately
+      document.getElementById('updateProgressFill').style.width = '0%';
+      document.getElementById('updateProgressPercent').textContent = '0%';
+      showState(progressState);
+
+      // Trigger download in main process
+      window.viper.downloadUpdate();
+    });
+
+    // Later (from update available screen)
+    document.getElementById('updateLaterBtn').addEventListener('click', hideAll);
+
+    // Restart Now
+    document.getElementById('updateRestartBtn').addEventListener('click', () => {
+      window.viper.restartApp();
+    });
+
+    // Later (from update downloaded screen)
+    document.getElementById('updateRestartLaterBtn').addEventListener('click', hideAll);
+
+    // Error close
+    document.getElementById('updateErrorCloseBtn').addEventListener('click', hideAll);
   }
 
   // ─── Initial Settings ────────────────────────────────────────

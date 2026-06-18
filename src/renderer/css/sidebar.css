@@ -62,6 +62,42 @@
   color: var(--danger);
 }
 
+/* ─── Sidebar Action Buttons (Add Files / Add Folder) ─────────── */
+.sidebar-actions-row {
+  display: flex;
+  gap: 6px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1;
+  padding: 6px 8px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.sidebar-action-btn:hover {
+  background: var(--bg-elevated);
+  color: var(--accent-primary);
+  border-color: rgba(91, 124, 250, 0.3);
+}
+
+.sidebar-action-btn:active {
+  transform: scale(0.97);
+}
+
 /* ─── Playlist Save/Load ──────────────────────────────────────── */
 .sidebar-playlists {
   display: flex;
